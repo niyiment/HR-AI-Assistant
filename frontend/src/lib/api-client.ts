@@ -51,6 +51,61 @@ export interface ProblemDetails {
   detail: string;
   correlation_id?: string;
   error_code?: string;
+  human_contact?: { label: string; email?: string };
+}
+
+export interface DocumentSummary {
+  document_id: string;
+  slug: string;
+  doc_code: string;
+  title: string;
+  domain: string;
+  department_code: string;
+  document_type: string;
+  authority_tier: number;
+  is_exception_or_supplement: boolean;
+  high_stakes_eligible: boolean;
+  access_policy_slug: string;
+  version_number: string;
+  status: string;
+  effective_date: string | null;
+  page_count: number;
+  parse_quality_score: number;
+  parse_warnings: string[];
+}
+
+export interface CitationItem {
+  chunk_id: string;
+  document_id: string;
+  document_version_id: string;
+  doc_code?: string;
+  title: string;
+  version: string;
+  section: string;
+  page: number;
+  snippet: string;
+  score: number;
+}
+
+export interface ChatResponsePayload {
+  message_id: string;
+  conversation_id: string;
+  answer: string;
+  citations: CitationItem[];
+  status: string;
+  question_class: string;
+  evidence_sufficient: boolean;
+  assumptions: Record<string, string | null>;
+  notices: string[];
+  human_contact: { label: string; email?: string };
+  verifier_passed: boolean;
+  latency_ms: number;
+}
+
+export interface ConversationSummary {
+  conversation_id: string;
+  title: string;
+  updated_at: string;
 }
 
 const API_BASE =
@@ -142,5 +197,87 @@ export const apiClient = {
       },
       accessToken
     );
+  },
+
+  listDocuments(accessToken: string): Promise<DocumentSummary[]> {
+    return requestJson<DocumentSummary[]>("/documents", { method: "GET" }, accessToken);
+  },
+
+  async uploadDocument(accessToken: string, formData: FormData): Promise<DocumentSummary> {
+    const res = await fetch(`${API_BASE}/documents`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${accessToken}` },
+      body: formData,
+      credentials: "include",
+    });
+    const data = (await res.json()) as DocumentSummary | ProblemDetails;
+    if (!res.ok) {
+      throw new ApiClientError(data as ProblemDetails);
+    }
+    return data as DocumentSummary;
+  },
+
+  listConversations(accessToken: string): Promise<ConversationSummary[]> {
+    return requestJson<ConversationSummary[]>("/conversations", { method: "GET" }, accessToken);
+  },
+
+  async streamChatQuestion(
+    accessToken: string,
+    payload: { message: string; conversation_id?: string | null },
+    onDelta: (deltaText: string) => void
+  ): Promise<ChatResponsePayload> {
+    const res = await fetch(`${API_BASE}/chat`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({ ...payload, stream: true }),
+      credentials: "include",
+    });
+
+    if (!res.ok) {
+      const problem = (await res.json()) as ProblemDetails;
+      throw new ApiClientError(problem);
+    }
+
+    const reader = res.body?.getReader();
+    if (!reader) {
+      throw new Error("Streaming response body unavailable.");
+    }
+
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let finalPayload: ChatResponsePayload | null = null;
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+
+      const events = buffer.split("\n\n");
+      buffer = events.pop() ?? "";
+
+      for (const rawEvt of events) {
+        const lines = rawEvt.split("\n");
+        let eventType = "";
+        let dataLine = "";
+        for (const ln of lines) {
+          if (ln.startsWith("event:")) eventType = ln.slice(6).trim();
+          if (ln.startsWith("data:")) dataLine = ln.slice(5).trim();
+        }
+        if (eventType === "delta" && dataLine) {
+          const parsed = JSON.parse(dataLine) as { text: string };
+          onDelta(parsed.text);
+        } else if (eventType === "completed" && dataLine) {
+          finalPayload = JSON.parse(dataLine) as ChatResponsePayload;
+        }
+      }
+    }
+
+    if (!finalPayload) {
+      throw new Error("Stream ended before terminal verified payload arrived.");
+    }
+    return finalPayload;
   },
 };
