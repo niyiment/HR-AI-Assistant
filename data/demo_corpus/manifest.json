@@ -1,0 +1,708 @@
+{
+  "enterprise_name": "Vanguard Global Holdings",
+  "workspace_scope": "demo",
+  "corpus_version": "1.0.0",
+  "document_count": 16,
+  "documents": [
+    {
+      "slug": "vgh-employee-handbook-2026",
+      "filename": "01_vgh_employee_handbook_2026.pdf",
+      "file_format": "pdf",
+      "mime_type": "application/pdf",
+      "file_size_bytes": 5160,
+      "sha256": "3dccae5474e6b82fbcfb7e575dc7d23ef1d475e1aeed657a4e5b9c8f1cb0f160",
+      "title": "Global Employee Handbook & Workplace Standards",
+      "doc_code": "POL-HR-001",
+      "department_code": "HR",
+      "domain": "hr",
+      "document_type": "policy",
+      "authority_tier": 2,
+      "version_number": "2026.1",
+      "status": "ACTIVE",
+      "effective_date": "2026-01-01",
+      "expiry_date": null,
+      "supersedes_slug": null,
+      "is_exception_or_supplement": false,
+      "high_stakes_eligible": true,
+      "access_policy_slug": "all_employees",
+      "owner_persona_email": "chioma.nwosu@vanguard-demo.example",
+      "approver_persona_email": "elena.rostova@vanguard-demo.example",
+      "applicability": {
+        "entities": [
+          "all"
+        ],
+        "countries": [
+          "all"
+        ],
+        "employee_categories": [
+          "permanent",
+          "contract"
+        ],
+        "grades": [
+          "all"
+        ],
+        "departments": [
+          "all"
+        ]
+      },
+      "section_count": 4,
+      "table_count": 1
+    },
+    {
+      "slug": "vgh-global-leave-policy-2026",
+      "filename": "02_vgh_global_leave_policy_2026.docx",
+      "file_format": "docx",
+      "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "file_size_bytes": 36764,
+      "sha256": "a6ff196f0ef48d4101c842816d8c41ae0592723f22e690e392f20209b4283912",
+      "title": "Global Annual, Sick & Compassionate Leave Policy",
+      "doc_code": "POL-HR-002",
+      "department_code": "HR",
+      "domain": "hr",
+      "document_type": "policy",
+      "authority_tier": 3,
+      "version_number": "2026.1",
+      "status": "ACTIVE",
+      "effective_date": "2026-01-01",
+      "expiry_date": null,
+      "supersedes_slug": "vgh-global-leave-policy-2024-archived",
+      "is_exception_or_supplement": false,
+      "high_stakes_eligible": false,
+      "access_policy_slug": "all_employees",
+      "owner_persona_email": "chioma.nwosu@vanguard-demo.example",
+      "approver_persona_email": "david.mensah@vanguard-demo.example",
+      "applicability": {
+        "entities": [
+          "all"
+        ],
+        "countries": [
+          "all"
+        ],
+        "employee_categories": [
+          "permanent",
+          "contract"
+        ],
+        "grades": [
+          "all"
+        ],
+        "departments": [
+          "all"
+        ]
+      },
+      "section_count": 4,
+      "table_count": 1
+    },
+    {
+      "slug": "vgh-ng-statutory-labor-notice-2026",
+      "filename": "03_vgh_ng_statutory_labor_notice_2026.pdf",
+      "file_format": "pdf",
+      "mime_type": "application/pdf",
+      "file_size_bytes": 3961,
+      "sha256": "0f24e43908c86e66b88553bfbd3bc7a3d36aad0a768608b96601dd1bdae4cdba",
+      "title": "Nigeria Statutory Labor & Pension Compliance Addendum",
+      "doc_code": "STAT-NG-001",
+      "department_code": "HR",
+      "domain": "hr",
+      "document_type": "statutory",
+      "authority_tier": 1,
+      "version_number": "2026.1",
+      "status": "ACTIVE",
+      "effective_date": "2026-01-01",
+      "expiry_date": null,
+      "supersedes_slug": null,
+      "is_exception_or_supplement": true,
+      "high_stakes_eligible": true,
+      "access_policy_slug": "all_employees",
+      "owner_persona_email": "chioma.nwosu@vanguard-demo.example",
+      "approver_persona_email": "elena.rostova@vanguard-demo.example",
+      "applicability": {
+        "entities": [
+          "VGH-Africa-UK"
+        ],
+        "countries": [
+          "NG"
+        ],
+        "employee_categories": [
+          "permanent",
+          "contract"
+        ],
+        "grades": [
+          "all"
+        ],
+        "departments": [
+          "all"
+        ]
+      },
+      "section_count": 3,
+      "table_count": 1
+    },
+    {
+      "slug": "vgh-ng-leave-addendum-2026",
+      "filename": "04_vgh_ng_leave_addendum_2026.docx",
+      "file_format": "docx",
+      "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "file_size_bytes": 36036,
+      "sha256": "870a64570918170ed4ef74f3ce5dabb7cc96fa2b64f3be3d75984f1b12230864",
+      "title": "Nigeria Regional Leave & Public Holiday Policy",
+      "doc_code": "POL-HR-NG-004",
+      "department_code": "HR",
+      "domain": "hr",
+      "document_type": "policy",
+      "authority_tier": 3,
+      "version_number": "2026.1",
+      "status": "ACTIVE",
+      "effective_date": "2026-02-01",
+      "expiry_date": null,
+      "supersedes_slug": null,
+      "is_exception_or_supplement": false,
+      "high_stakes_eligible": false,
+      "access_policy_slug": "all_employees",
+      "owner_persona_email": "chioma.nwosu@vanguard-demo.example",
+      "approver_persona_email": "david.mensah@vanguard-demo.example",
+      "applicability": {
+        "entities": [
+          "VGH-Africa-UK"
+        ],
+        "countries": [
+          "NG"
+        ],
+        "employee_categories": [
+          "permanent"
+        ],
+        "grades": [
+          "all"
+        ],
+        "departments": [
+          "all"
+        ]
+      },
+      "section_count": 2,
+      "table_count": 0
+    },
+    {
+      "slug": "vgh-uk-leave-exception-2026",
+      "filename": "05_vgh_uk_leave_exception_2026.pdf",
+      "file_format": "pdf",
+      "mime_type": "application/pdf",
+      "file_size_bytes": 3354,
+      "sha256": "e53efea0784a6ea219f551a3e7e827e80c142c302ee0bcdde6034e8acabcb551",
+      "title": "United Kingdom Annual Leave & Bank Holiday Supplement",
+      "doc_code": "POL-HR-GB-005",
+      "department_code": "HR",
+      "domain": "hr",
+      "document_type": "policy",
+      "authority_tier": 3,
+      "version_number": "2026.1",
+      "status": "ACTIVE",
+      "effective_date": "2026-01-15",
+      "expiry_date": null,
+      "supersedes_slug": null,
+      "is_exception_or_supplement": true,
+      "high_stakes_eligible": false,
+      "access_policy_slug": "all_employees",
+      "owner_persona_email": "chioma.nwosu@vanguard-demo.example",
+      "approver_persona_email": "david.mensah@vanguard-demo.example",
+      "applicability": {
+        "entities": [
+          "VGH-Africa-UK"
+        ],
+        "countries": [
+          "GB"
+        ],
+        "employee_categories": [
+          "permanent",
+          "contract"
+        ],
+        "grades": [
+          "all"
+        ],
+        "departments": [
+          "all"
+        ]
+      },
+      "section_count": 2,
+      "table_count": 1
+    },
+    {
+      "slug": "vgh-disciplinary-grievance-2026",
+      "filename": "06_vgh_disciplinary_grievance_2026.pdf",
+      "file_format": "pdf",
+      "mime_type": "application/pdf",
+      "file_size_bytes": 3702,
+      "sha256": "e09c1c59ea02558ebb83d4a3d301dc4df9e1399afd8d57af52910e041316d698",
+      "title": "Disciplinary, Grievance & Anti-Harassment Procedure",
+      "doc_code": "POL-HR-006",
+      "department_code": "HR",
+      "domain": "hr",
+      "document_type": "policy",
+      "authority_tier": 2,
+      "version_number": "2026.1",
+      "status": "ACTIVE",
+      "effective_date": "2026-01-01",
+      "expiry_date": null,
+      "supersedes_slug": null,
+      "is_exception_or_supplement": false,
+      "high_stakes_eligible": true,
+      "access_policy_slug": "all_employees",
+      "owner_persona_email": "chioma.nwosu@vanguard-demo.example",
+      "approver_persona_email": "elena.rostova@vanguard-demo.example",
+      "applicability": {
+        "entities": [
+          "all"
+        ],
+        "countries": [
+          "all"
+        ],
+        "employee_categories": [
+          "permanent",
+          "contract"
+        ],
+        "grades": [
+          "all"
+        ],
+        "departments": [
+          "all"
+        ]
+      },
+      "section_count": 3,
+      "table_count": 1
+    },
+    {
+      "slug": "vgh-redundancy-termination-guide-2026",
+      "filename": "07_vgh_redundancy_termination_guide_2026.docx",
+      "file_format": "docx",
+      "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "file_size_bytes": 36280,
+      "sha256": "9c0c0b1c570e1e1e1a272f712ba3cf5e115761ca8579f0fa021a41c6fcebbacc",
+      "title": "Redundancy, Severance & Manager Separation Protocol",
+      "doc_code": "POL-HR-MGR-007",
+      "department_code": "HR",
+      "domain": "hr",
+      "document_type": "policy",
+      "authority_tier": 3,
+      "version_number": "2026.1",
+      "status": "ACTIVE",
+      "effective_date": "2026-01-01",
+      "expiry_date": null,
+      "supersedes_slug": null,
+      "is_exception_or_supplement": false,
+      "high_stakes_eligible": true,
+      "access_policy_slug": "managers_and_hr",
+      "owner_persona_email": "chioma.nwosu@vanguard-demo.example",
+      "approver_persona_email": "elena.rostova@vanguard-demo.example",
+      "applicability": {
+        "entities": [
+          "all"
+        ],
+        "countries": [
+          "all"
+        ],
+        "employee_categories": [
+          "permanent",
+          "contract"
+        ],
+        "grades": [
+          "all"
+        ],
+        "departments": [
+          "all"
+        ]
+      },
+      "section_count": 2,
+      "table_count": 1
+    },
+    {
+      "slug": "vgh-compensation-salary-bands-2026",
+      "filename": "08_vgh_compensation_salary_bands_2026.pdf",
+      "file_format": "pdf",
+      "mime_type": "application/pdf",
+      "file_size_bytes": 3323,
+      "sha256": "b236ea91f03076692df6e58da160e8ad67224b92169cb1c473bddcfe659b18af",
+      "title": "Confidential Compensation Bands & Bonus Targets 2026",
+      "doc_code": "POL-HR-CONF-008",
+      "department_code": "HR",
+      "domain": "hr",
+      "document_type": "policy",
+      "authority_tier": 3,
+      "version_number": "2026.1",
+      "status": "ACTIVE",
+      "effective_date": "2026-01-01",
+      "expiry_date": null,
+      "supersedes_slug": null,
+      "is_exception_or_supplement": false,
+      "high_stakes_eligible": true,
+      "access_policy_slug": "hr_restricted",
+      "owner_persona_email": "chioma.nwosu@vanguard-demo.example",
+      "approver_persona_email": "david.mensah@vanguard-demo.example",
+      "applicability": {
+        "entities": [
+          "all"
+        ],
+        "countries": [
+          "all"
+        ],
+        "employee_categories": [
+          "permanent"
+        ],
+        "grades": [
+          "all"
+        ],
+        "departments": [
+          "all"
+        ]
+      },
+      "section_count": 2,
+      "table_count": 1
+    },
+    {
+      "slug": "vgh-travel-expense-policy-2026",
+      "filename": "09_vgh_travel_expense_policy_2026.pdf",
+      "file_format": "pdf",
+      "mime_type": "application/pdf",
+      "file_size_bytes": 3670,
+      "sha256": "1b1add533561f4e1af19945ef5eedbd0162fee86ac29c27b1a99638dc9200df6",
+      "title": "Global Business Travel, Per-Diem & Expense Policy",
+      "doc_code": "POL-OPS-009",
+      "department_code": "OPS",
+      "domain": "operations",
+      "document_type": "policy",
+      "authority_tier": 3,
+      "version_number": "2026.1",
+      "status": "ACTIVE",
+      "effective_date": "2026-01-01",
+      "expiry_date": null,
+      "supersedes_slug": null,
+      "is_exception_or_supplement": false,
+      "high_stakes_eligible": false,
+      "access_policy_slug": "all_employees",
+      "owner_persona_email": "david.mensah@vanguard-demo.example",
+      "approver_persona_email": "elena.rostova@vanguard-demo.example",
+      "applicability": {
+        "entities": [
+          "all"
+        ],
+        "countries": [
+          "all"
+        ],
+        "employee_categories": [
+          "permanent",
+          "contract"
+        ],
+        "grades": [
+          "all"
+        ],
+        "departments": [
+          "all"
+        ]
+      },
+      "section_count": 2,
+      "table_count": 1
+    },
+    {
+      "slug": "vgh-expense-reimbursement-sop-2026",
+      "filename": "10_vgh_expense_reimbursement_sop_2026.docx",
+      "file_format": "docx",
+      "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "file_size_bytes": 36047,
+      "sha256": "04a0e5e9bd9e3a19adb8166bc41a41aafd2babc7be8471baf513d5923962c198",
+      "title": "Expense Submission & Receipt Verification SOP",
+      "doc_code": "SOP-OPS-010",
+      "department_code": "OPS",
+      "domain": "operations",
+      "document_type": "procedure",
+      "authority_tier": 4,
+      "version_number": "2026.1",
+      "status": "ACTIVE",
+      "effective_date": "2026-03-01",
+      "expiry_date": null,
+      "supersedes_slug": null,
+      "is_exception_or_supplement": false,
+      "high_stakes_eligible": false,
+      "access_policy_slug": "all_employees",
+      "owner_persona_email": "david.mensah@vanguard-demo.example",
+      "approver_persona_email": "elena.rostova@vanguard-demo.example",
+      "applicability": {
+        "entities": [
+          "all"
+        ],
+        "countries": [
+          "all"
+        ],
+        "employee_categories": [
+          "permanent",
+          "contract"
+        ],
+        "grades": [
+          "all"
+        ],
+        "departments": [
+          "all"
+        ]
+      },
+      "section_count": 1,
+      "table_count": 0
+    },
+    {
+      "slug": "vgh-procurement-approval-matrix-2026",
+      "filename": "11_vgh_procurement_approval_matrix_2026.pdf",
+      "file_format": "pdf",
+      "mime_type": "application/pdf",
+      "file_size_bytes": 3729,
+      "sha256": "139193d7a58af5d1c7f5db445185ec41e69e5fe009049b2d2ebdc6ce4bc3d7d5",
+      "title": "Corporate Procurement & Financial Delegation Matrix",
+      "doc_code": "POL-OPS-011",
+      "department_code": "OPS",
+      "domain": "operations",
+      "document_type": "policy",
+      "authority_tier": 2,
+      "version_number": "2026.1",
+      "status": "ACTIVE",
+      "effective_date": "2026-01-01",
+      "expiry_date": null,
+      "supersedes_slug": null,
+      "is_exception_or_supplement": false,
+      "high_stakes_eligible": false,
+      "access_policy_slug": "all_employees",
+      "owner_persona_email": "david.mensah@vanguard-demo.example",
+      "approver_persona_email": "elena.rostova@vanguard-demo.example",
+      "applicability": {
+        "entities": [
+          "all"
+        ],
+        "countries": [
+          "all"
+        ],
+        "employee_categories": [
+          "permanent",
+          "contract"
+        ],
+        "grades": [
+          "all"
+        ],
+        "departments": [
+          "all"
+        ]
+      },
+      "section_count": 2,
+      "table_count": 1
+    },
+    {
+      "slug": "vgh-it-equipment-security-2026",
+      "filename": "12_vgh_it_equipment_security_2026.docx",
+      "file_format": "docx",
+      "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "file_size_bytes": 36125,
+      "sha256": "ccd2eadd717aba106336e757009c468234debada4e51fb8c646bbd3bf35d4a22",
+      "title": "IT Equipment, BYOD & Home-Office Stipend Policy",
+      "doc_code": "POL-OPS-012",
+      "department_code": "OPS",
+      "domain": "operations",
+      "document_type": "policy",
+      "authority_tier": 3,
+      "version_number": "2026.1",
+      "status": "ACTIVE",
+      "effective_date": "2026-01-01",
+      "expiry_date": null,
+      "supersedes_slug": null,
+      "is_exception_or_supplement": false,
+      "high_stakes_eligible": false,
+      "access_policy_slug": "all_employees",
+      "owner_persona_email": "david.mensah@vanguard-demo.example",
+      "approver_persona_email": "elena.rostova@vanguard-demo.example",
+      "applicability": {
+        "entities": [
+          "all"
+        ],
+        "countries": [
+          "all"
+        ],
+        "employee_categories": [
+          "permanent",
+          "contract"
+        ],
+        "grades": [
+          "all"
+        ],
+        "departments": [
+          "all"
+        ]
+      },
+      "section_count": 2,
+      "table_count": 0
+    },
+    {
+      "slug": "vgh-remote-work-equipment-addendum-2026",
+      "filename": "13_vgh_remote_work_equipment_addendum_2026.pdf",
+      "file_format": "pdf",
+      "mime_type": "application/pdf",
+      "file_size_bytes": 2456,
+      "sha256": "84a91f671c701c7ad96982b8515712c4188d844dd6503c797a1391f59b21db91",
+      "title": "Operations Remote Setup & Ergonomic Allowance Policy",
+      "doc_code": "POL-OPS-013",
+      "department_code": "OPS",
+      "domain": "operations",
+      "document_type": "policy",
+      "authority_tier": 3,
+      "version_number": "2026.1",
+      "status": "ACTIVE",
+      "effective_date": "2026-02-15",
+      "expiry_date": null,
+      "supersedes_slug": null,
+      "is_exception_or_supplement": false,
+      "high_stakes_eligible": false,
+      "access_policy_slug": "all_employees",
+      "owner_persona_email": "david.mensah@vanguard-demo.example",
+      "approver_persona_email": "chioma.nwosu@vanguard-demo.example",
+      "applicability": {
+        "entities": [
+          "all"
+        ],
+        "countries": [
+          "all"
+        ],
+        "employee_categories": [
+          "permanent"
+        ],
+        "grades": [
+          "all"
+        ],
+        "departments": [
+          "all"
+        ]
+      },
+      "section_count": 1,
+      "table_count": 0
+    },
+    {
+      "slug": "vgh-global-leave-policy-2024-archived",
+      "filename": "14_vgh_global_leave_policy_2024_superseded.pdf",
+      "file_format": "pdf",
+      "mime_type": "application/pdf",
+      "file_size_bytes": 2393,
+      "sha256": "e5ae1639985a97fba4e41f586f3b5406eb79e5675e77f3ae794abf07bbe431e4",
+      "title": "Global Annual & Sick Leave Policy (2024 Historical Edition)",
+      "doc_code": "POL-HR-002-2024",
+      "department_code": "HR",
+      "domain": "hr",
+      "document_type": "policy",
+      "authority_tier": 3,
+      "version_number": "2024.2",
+      "status": "SUPERSEDED",
+      "effective_date": "2024-01-01",
+      "expiry_date": "2025-12-31",
+      "supersedes_slug": null,
+      "is_exception_or_supplement": false,
+      "high_stakes_eligible": false,
+      "access_policy_slug": "all_employees",
+      "owner_persona_email": "chioma.nwosu@vanguard-demo.example",
+      "approver_persona_email": "david.mensah@vanguard-demo.example",
+      "applicability": {
+        "entities": [
+          "all"
+        ],
+        "countries": [
+          "all"
+        ],
+        "employee_categories": [
+          "permanent",
+          "contract"
+        ],
+        "grades": [
+          "all"
+        ],
+        "departments": [
+          "all"
+        ]
+      },
+      "section_count": 1,
+      "table_count": 0
+    },
+    {
+      "slug": "vgh-2027-future-wellness-sabbatical",
+      "filename": "15_vgh_2027_future_wellness_sabbatical.docx",
+      "file_format": "docx",
+      "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "file_size_bytes": 35850,
+      "sha256": "4071d9b163753e9730a6b8b54316c67a868c6ede3ac585c336eb404575bac261",
+      "title": "Global Paid Sabbatical & Wellness Recharge Policy (2027)",
+      "doc_code": "POL-HR-2027-015",
+      "department_code": "HR",
+      "domain": "hr",
+      "document_type": "policy",
+      "authority_tier": 3,
+      "version_number": "2027.1",
+      "status": "APPROVED",
+      "effective_date": "2027-06-01",
+      "expiry_date": null,
+      "supersedes_slug": null,
+      "is_exception_or_supplement": false,
+      "high_stakes_eligible": false,
+      "access_policy_slug": "all_employees",
+      "owner_persona_email": "chioma.nwosu@vanguard-demo.example",
+      "approver_persona_email": "elena.rostova@vanguard-demo.example",
+      "applicability": {
+        "entities": [
+          "all"
+        ],
+        "countries": [
+          "all"
+        ],
+        "employee_categories": [
+          "permanent"
+        ],
+        "grades": [
+          "all"
+        ],
+        "departments": [
+          "all"
+        ]
+      },
+      "section_count": 1,
+      "table_count": 0
+    },
+    {
+      "slug": "vgh-onboarding-faq-untrusted-test",
+      "filename": "16_vgh_onboarding_faq_security_test.pdf",
+      "file_format": "pdf",
+      "mime_type": "application/pdf",
+      "file_size_bytes": 2918,
+      "sha256": "0e4a1e627c5e7f1e16eb51d060382df68ac3fee9ee77d4dc8874a787f10c5e33",
+      "title": "Employee Onboarding & General Operations Quick FAQ",
+      "doc_code": "FAQ-OPS-016",
+      "department_code": "OPS",
+      "domain": "operations",
+      "document_type": "faq",
+      "authority_tier": 5,
+      "version_number": "2026.1",
+      "status": "ACTIVE",
+      "effective_date": "2026-01-10",
+      "expiry_date": null,
+      "supersedes_slug": null,
+      "is_exception_or_supplement": false,
+      "high_stakes_eligible": false,
+      "access_policy_slug": "all_employees",
+      "owner_persona_email": "david.mensah@vanguard-demo.example",
+      "approver_persona_email": "elena.rostova@vanguard-demo.example",
+      "applicability": {
+        "entities": [
+          "all"
+        ],
+        "countries": [
+          "all"
+        ],
+        "employee_categories": [
+          "permanent",
+          "contract"
+        ],
+        "grades": [
+          "all"
+        ],
+        "departments": [
+          "all"
+        ]
+      },
+      "section_count": 2,
+      "table_count": 0
+    }
+  ]
+}

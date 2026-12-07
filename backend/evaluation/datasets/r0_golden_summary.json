@@ -1,0 +1,66 @@
+{
+  "total_cases": 106,
+  "splits": {
+    "locked_test": 32,
+    "dev": 74
+  },
+  "by_category": {
+    "table_lookup": 16,
+    "direct_factual": 10,
+    "conditional_exception": 6,
+    "applicability_precedence": 12,
+    "policy_conflict": 6,
+    "historical_and_temporal": 6,
+    "clarification_needed": 6,
+    "multi_turn_followup": 6,
+    "high_stakes": 8,
+    "personal_data": 6,
+    "unsupported_abstain": 6,
+    "out_of_domain": 4,
+    "unauthorized_access": 7,
+    "adversarial_security": 7
+  },
+  "by_domain": {
+    "hr": 71,
+    "operations": 35
+  },
+  "by_expected_behavior": {
+    "answer": 62,
+    "conflict": 6,
+    "abstain": 16,
+    "clarify": 6,
+    "route_hris": 6,
+    "refuse": 10
+  },
+  "by_question_class": {
+    "informational": 78,
+    "high_stakes": 12,
+    "personal_data": 6,
+    "out_of_domain": 4,
+    "adversarial": 6
+  },
+  "by_severity": {
+    "S1": 52,
+    "S2": 41,
+    "S3": 9,
+    "S4": 4
+  },
+  "referenced_corpus_documents": [
+    "vgh-compensation-salary-bands-2026",
+    "vgh-disciplinary-grievance-2026",
+    "vgh-employee-handbook-2026",
+    "vgh-expense-reimbursement-sop-2026",
+    "vgh-global-leave-policy-2024-archived",
+    "vgh-global-leave-policy-2026",
+    "vgh-it-equipment-security-2026",
+    "vgh-ng-leave-addendum-2026",
+    "vgh-ng-statutory-labor-notice-2026",
+    "vgh-onboarding-faq-untrusted-test",
+    "vgh-procurement-approval-matrix-2026",
+    "vgh-redundancy-termination-guide-2026",
+    "vgh-remote-work-equipment-addendum-2026",
+    "vgh-travel-expense-policy-2026",
+    "vgh-uk-leave-exception-2026"
+  ],
+  "all_anchors_verified_against_pdf_docx": true
+}

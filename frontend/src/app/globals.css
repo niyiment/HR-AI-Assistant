@@ -1,0 +1,184 @@
+@import "../design-system/tokens/tokens.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: var(--token-space-0);
+  padding: var(--token-space-0);
+  background-color: var(--token-color-bg-canvas);
+  color: var(--token-color-text-primary);
+  font-family: var(--token-font-sans);
+  font-size: var(--token-text-md);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--token-color-focus-ring);
+  outline-offset: 2px;
+}
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-container {
+  width: 100%;
+  max-width: var(--token-layout-max-width);
+  margin: var(--token-space-0) auto;
+  padding: var(--token-space-6) var(--token-space-4);
+}
+
+.auth-container {
+  width: 100%;
+  max-width: var(--token-layout-auth-width);
+  margin: var(--token-space-10) auto;
+  padding: var(--token-space-0) var(--token-space-4);
+}
+
+/* Primitive Classes Consuming Tokens Only */
+.ds-card {
+  background-color: var(--token-color-bg-surface);
+  border: 1px solid var(--token-color-border-subtle);
+  border-radius: var(--token-radius-lg);
+  padding: var(--token-space-6);
+  box-shadow: var(--token-shadow-sm);
+}
+
+.ds-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--token-space-2);
+  font-family: var(--token-font-sans);
+  font-size: var(--token-text-sm);
+  font-weight: var(--token-weight-semibold);
+  border-radius: var(--token-radius-md);
+  padding: var(--token-space-2) var(--token-space-4);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color var(--token-motion-fast), border-color var(--token-motion-fast);
+}
+
+.ds-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ds-btn-primary {
+  background-color: var(--token-color-brand-primary);
+  color: var(--token-color-text-inverse);
+}
+
+.ds-btn-primary:hover:not(:disabled) {
+  background-color: var(--token-color-brand-primary-hover);
+}
+
+.ds-btn-secondary {
+  background-color: var(--token-color-bg-elevated);
+  color: var(--token-color-text-primary);
+  border-color: var(--token-color-border-strong);
+}
+
+.ds-btn-danger {
+  background-color: var(--token-color-danger-primary);
+  color: var(--token-color-text-inverse);
+}
+
+.ds-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--token-space-1);
+  margin-bottom: var(--token-space-4);
+}
+
+.ds-label {
+  font-size: var(--token-text-sm);
+  font-weight: var(--token-weight-medium);
+  color: var(--token-color-text-secondary);
+}
+
+.ds-input,
+.ds-select {
+  width: 100%;
+  background-color: var(--token-color-bg-surface);
+  color: var(--token-color-text-primary);
+  border: 1px solid var(--token-color-border-strong);
+  border-radius: var(--token-radius-md);
+  padding: var(--token-space-2) var(--token-space-3);
+  font-size: var(--token-text-sm);
+  font-family: var(--token-font-sans);
+}
+
+.ds-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--token-radius-full);
+  padding: var(--token-space-1) var(--token-space-3);
+  font-size: var(--token-text-xs);
+  font-weight: var(--token-weight-semibold);
+}
+
+.ds-badge-live {
+  background-color: var(--token-color-bg-live-banner);
+  color: var(--token-color-text-live);
+}
+
+.ds-badge-demo {
+  background-color: var(--token-color-bg-demo-banner);
+  color: var(--token-color-text-demo);
+}
+
+.ds-badge-neutral {
+  background-color: var(--token-color-bg-elevated);
+  color: var(--token-color-text-secondary);
+}
+
+.mode-banner {
+  border-bottom: 1px solid var(--token-color-border-subtle);
+  padding: var(--token-space-3) var(--token-space-6);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--token-space-4);
+}
+
+.mode-banner-live {
+  background-color: var(--token-color-bg-surface);
+}
+
+.mode-banner-demo {
+  background-color: var(--token-color-bg-demo-banner);
+  color: var(--token-color-text-demo);
+}
+
+.ds-alert-error {
+  background-color: var(--token-color-bg-danger-subtle);
+  color: var(--token-color-text-danger);
+  border: 1px solid var(--token-color-danger-primary);
+  border-radius: var(--token-radius-md);
+  padding: var(--token-space-3);
+  font-size: var(--token-text-sm);
+  margin-bottom: var(--token-space-4);
+}
+
+.ds-grid-two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: var(--token-space-6);
+}
+
+.ds-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--token-space-3);
+}

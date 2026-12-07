@@ -1,0 +1,131 @@
+/* ============================================================================
+   Enterprise HR & Operations AI Assistant — Design Token Foundation (Sec 19.5)
+   ONLY files inside `design-system/tokens/` and `design-system/themes/` may
+   declare raw color, spacing, radius, elevation, typography, or motion values.
+   ============================================================================ */
+
+:root,
+[data-theme="light"] {
+  /* Color Tokens — Surfaces & Backgrounds */
+  --token-color-bg-canvas: #f8fafc;
+  --token-color-bg-surface: #ffffff;
+  --token-color-bg-elevated: #f1f5f9;
+  --token-color-bg-brand-subtle: #eff6ff;
+  --token-color-bg-demo-banner: #fef3c7;
+  --token-color-bg-live-banner: #dcfce7;
+  --token-color-bg-danger-subtle: #fef2f2;
+  --token-color-bg-warning-subtle: #fffbeb;
+
+  /* Color Tokens — Text */
+  --token-color-text-primary: #0f172a;
+  --token-color-text-secondary: #475569;
+  --token-color-text-muted: #64748b;
+  --token-color-text-inverse: #ffffff;
+  --token-color-text-brand: #1d4ed8;
+  --token-color-text-demo: #92400e;
+  --token-color-text-live: #166534;
+  --token-color-text-danger: #b91c1c;
+  --token-color-text-warning: #b45309;
+
+  /* Color Tokens — Interactive & Borders */
+  --token-color-brand-primary: #1e40af;
+  --token-color-brand-primary-hover: #1e3a8a;
+  --token-color-danger-primary: #dc2626;
+  --token-color-border-subtle: #e2e8f0;
+  --token-color-border-strong: #cbd5e1;
+  --token-color-focus-ring: #2563eb;
+
+  /* Spacing Scale Tokens */
+  --token-space-0: 0rem;
+  --token-space-1: 0.25rem;
+  --token-space-2: 0.5rem;
+  --token-space-3: 0.75rem;
+  --token-space-4: 1rem;
+  --token-space-5: 1.25rem;
+  --token-space-6: 1.5rem;
+  --token-space-8: 2rem;
+  --token-space-10: 2.5rem;
+  --token-space-12: 3rem;
+
+  /* Border Radius Tokens */
+  --token-radius-sm: 0.375rem;
+  --token-radius-md: 0.5rem;
+  --token-radius-lg: 0.75rem;
+  --token-radius-full: 9999px;
+
+  /* Typography Tokens */
+  --token-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --token-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+  --token-text-xs: 0.75rem;
+  --token-text-sm: 0.875rem;
+  --token-text-md: 1rem;
+  --token-text-lg: 1.125rem;
+  --token-text-xl: 1.375rem;
+  --token-text-2xl: 1.75rem;
+  --token-weight-regular: 400;
+  --token-weight-medium: 500;
+  --token-weight-semibold: 600;
+  --token-weight-bold: 700;
+
+  /* Elevation & Motion Tokens */
+  --token-shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.06);
+  --token-shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.10);
+  --token-motion-fast: 140ms cubic-bezier(0.2, 0, 0, 1);
+
+  /* Layout Width Tokens */
+  --token-layout-max-width: 76rem;
+  --token-layout-auth-width: 28rem;
+}
+
+[data-theme="dark"] {
+  --token-color-bg-canvas: #0b1120;
+  --token-color-bg-surface: #111827;
+  --token-color-bg-elevated: #1e293b;
+  --token-color-bg-brand-subtle: #172554;
+  --token-color-bg-demo-banner: #451a03;
+  --token-color-bg-live-banner: #052e16;
+  --token-color-bg-danger-subtle: #450a0a;
+  --token-color-bg-warning-subtle: #451a03;
+
+  --token-color-text-primary: #f8fafc;
+  --token-color-text-secondary: #cbd5e1;
+  --token-color-text-muted: #94a3b8;
+  --token-color-text-inverse: #0f172a;
+  --token-color-text-brand: #93c5fd;
+  --token-color-text-demo: #fde68a;
+  --token-color-text-live: #86efac;
+  --token-color-text-danger: #fca5a5;
+  --token-color-text-warning: #fcd34d;
+
+  --token-color-brand-primary: #3b82f6;
+  --token-color-brand-primary-hover: #60a5fa;
+  --token-color-danger-primary: #ef4444;
+  --token-color-border-subtle: #1e293b;
+  --token-color-border-strong: #334155;
+  --token-color-focus-ring: #60a5fa;
+}
+
+[data-theme="high-contrast"] {
+  --token-color-bg-canvas: #000000;
+  --token-color-bg-surface: #000000;
+  --token-color-bg-elevated: #141414;
+  --token-color-bg-brand-subtle: #001a33;
+  --token-color-bg-demo-banner: #2b1d00;
+  --token-color-bg-live-banner: #00290e;
+  --token-color-bg-danger-subtle: #330000;
+
+  --token-color-text-primary: #ffffff;
+  --token-color-text-secondary: #f0f0f0;
+  --token-color-text-muted: #dedede;
+  --token-color-text-inverse: #000000;
+  --token-color-text-brand: #66b3ff;
+  --token-color-text-demo: #ffd966;
+  --token-color-text-live: #7dff9b;
+  --token-color-text-danger: #ff8080;
+
+  --token-color-brand-primary: #66b3ff;
+  --token-color-brand-primary-hover: #99ccff;
+  --token-color-border-subtle: #ffffff;
+  --token-color-border-strong: #ffffff;
+  --token-color-focus-ring: #ffff00;
+}

@@ -1,0 +1,48 @@
+name: Enterprise HR AI Assistant — Quality, Security & Token Gates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-quality-and-tests:
+    name: Backend (Ruff, Mypy Strict, Pytest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install backend dependencies
+        run: pip install --upgrade pip && pip install ".[dev]"
+      - name: Ruff lint & security rules
+        run: ruff check app tests
+      - name: Mypy strict type check
+        run: mypy app
+      - name: Run unit & integration tests
+        run: pytest -v
+
+  frontend-tokens-and-typecheck:
+    name: Frontend (Strict TypeScript & Design Token Gate)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install frontend dependencies
+        run: npm install
+      - name: Enforce design tokens (no hardcoded colors/spacing)
+        run: npm run lint:tokens
+      - name: Strict TypeScript check
+        run: npm run typecheck
+      - name: Production Next.js build
+        run: npm run build
