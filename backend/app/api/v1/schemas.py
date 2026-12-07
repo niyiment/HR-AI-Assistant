@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Any
 
 from pydantic import BaseModel, EmailStr, Field
 
@@ -83,3 +84,76 @@ class FeatureFlagItem(BaseModel):
 class UpdateFeatureFlagRequest(BaseModel):
     is_enabled: bool
     reason: str = Field(default="", max_length=500)
+
+
+class DocumentSummaryItem(BaseModel):
+    document_id: str
+    slug: str
+    doc_code: str
+    title: str
+    domain: str
+    department_code: str
+    document_type: str
+    authority_tier: int
+    is_exception_or_supplement: bool
+    high_stakes_eligible: bool
+    access_policy_slug: str
+    version_number: str
+    status: str
+    effective_date: str | None
+    page_count: int
+    parse_quality_score: float
+    parse_warnings: list[str]
+
+
+class ChatRequest(BaseModel):
+    message: str = Field(min_length=2, max_length=4000)
+    conversation_id: str | None = None
+    stream: bool = False
+
+
+class CitationItem(BaseModel):
+    chunk_id: str
+    document_id: str
+    document_version_id: str
+    doc_code: str
+    title: str
+    version: str
+    section: str
+    page: int
+    snippet: str
+    score: float
+
+
+class ChatResponsePayload(BaseModel):
+    message_id: str
+    conversation_id: str
+    answer: str
+    citations: list[CitationItem]
+    status: str
+    question_class: str
+    evidence_sufficient: bool
+    assumptions: dict[str, str | None]
+    notices: list[str]
+    human_contact: dict[str, str]
+    verifier_passed: bool
+    latency_ms: int
+
+
+class ConversationSummaryItem(BaseModel):
+    conversation_id: str
+    title: str
+    updated_at: str
+
+
+class ConversationMessageItem(BaseModel):
+    message_id: str
+    role: str
+    content: str
+    status: str | None
+    question_class: str | None
+    evidence_sufficient: bool
+    assumptions: dict[str, Any]
+    notices: list[str]
+    created_at: str
+    citations: list[dict[str, Any]]

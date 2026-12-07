@@ -2,18 +2,33 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Cookie, Depends, Request, Response, status
+import json
+import uuid
+from collections.abc import AsyncIterator
+from dataclasses import asdict
+from pathlib import Path
+
+from fastapi import APIRouter, Cookie, Depends, File, Form, Request, Response, UploadFile, status
+from fastapi.responses import StreamingResponse
 
 from app.api.deps import (
     get_auth_service,
     get_authenticated_token_meta,
     get_current_context,
     get_feature_flag_service,
+    get_ingestion_service,
+    get_rag_chat_service,
     require_roles,
 )
 from app.api.v1.schemas import (
     AuthTokenResponse,
+    ChatRequest,
+    ChatResponsePayload,
+    CitationItem,
+    ConversationMessageItem,
+    ConversationSummaryItem,
     DemoPersonaItem,
+    DocumentSummaryItem,
     FeatureFlagItem,
     LoginRequest,
     RegisterRequest,
@@ -22,9 +37,11 @@ from app.api.v1.schemas import (
     WorkspaceSwitchRequest,
 )
 from app.core.config import Settings, get_settings
-from app.core.exceptions import AuthenticationError
+from app.core.exceptions import AuthenticationError, PermissionDeniedError
 from app.core.flags import FeatureFlagService
 from app.modules.auth.service import AuthorizationContext, AuthService, IssuedTokenBundle
+from app.modules.generation.service import RAGChatService
+from app.modules.ingestion.service import DocumentIngestionService
 
 api_v1_router = APIRouter()
 
@@ -278,3 +295,163 @@ async def update_feature_flag(
         updated_by=updated.updated_by,
         updated_at=updated.updated_at,
     )
+
+
+def _locate_demo_corpus_dir() -> Path:
+    candidates = [
+        Path("/workspace_data/demo_corpus"),
+        Path(__file__).resolve().parents[4] / "data" / "demo_corpus",
+    ]
+    for c in candidates:
+        if c.exists():
+            return c
+    return candidates[1]
+
+
+@api_v1_router.get(
+    "/documents",
+    response_model=list[DocumentSummaryItem],
+    tags=["documents"],
+)
+async def list_documents(
+    ctx: AuthorizationContext = Depends(get_current_context),
+    ingestion_service: DocumentIngestionService = Depends(get_ingestion_service),
+) -> list[DocumentSummaryItem]:
+    if ctx.workspace_scope == "demo":
+        await ingestion_service.seed_demo_corpus_if_empty(_locate_demo_corpus_dir())
+    rows = await ingestion_service.list_authorized_documents(
+        workspace_scope=ctx.workspace_scope,
+        satisfied_policy_ids=ctx.satisfied_access_policy_ids,
+    )
+    return [DocumentSummaryItem(**r) for r in rows]
+
+
+@api_v1_router.post(
+    "/documents",
+    response_model=DocumentSummaryItem,
+    status_code=status.HTTP_201_CREATED,
+    tags=["documents"],
+)
+async def upload_document(
+    file: UploadFile = File(...),
+    title: str = Form(..., min_length=3, max_length=220),
+    doc_code: str = Form(default="POL-LIVE-001", min_length=3, max_length=48),
+    domain: str = Form(default="hr", pattern=r"^(hr|operations)$"),
+    department_code: str = Form(default="HR", min_length=2, max_length=16),
+    authority_tier: int = Form(default=3, ge=1, le=5),
+    access_policy_slug: str = Form(default="all_employees"),
+    high_stakes_eligible: bool = Form(default=False),
+    is_exception_or_supplement: bool = Form(default=False),
+    ctx: AuthorizationContext = Depends(
+        require_roles("admin", "document_owner", "hr_personnel", "operations_personnel")
+    ),
+    ingestion_service: DocumentIngestionService = Depends(get_ingestion_service),
+) -> DocumentSummaryItem:
+    if ctx.workspace_scope == "demo":
+        raise PermissionDeniedError(
+            "Demo Mode uses the pre-seeded Vanguard Global Holdings corpus. "
+            "Switch to your Live Workspace to upload custom PDF or DOCX policies."
+        )
+
+    raw_bytes = await file.read()
+    ver = await ingestion_service.ingest_document(
+        workspace_scope="live",
+        filename=file.filename or "uploaded_policy.pdf",
+        raw_bytes=raw_bytes,
+        title=title,
+        doc_code=doc_code,
+        department_code=department_code,
+        domain=domain,
+        authority_tier=authority_tier,
+        access_policy_slug=access_policy_slug,
+        high_stakes_eligible=high_stakes_eligible,
+        is_exception_or_supplement=is_exception_or_supplement,
+        uploaded_by_id=ctx.authenticated_user_id,
+        status="ACTIVE",
+    )
+    docs = await ingestion_service.list_authorized_documents(
+        workspace_scope="live",
+        satisfied_policy_ids=ctx.satisfied_access_policy_ids,
+    )
+    matched = next((d for d in docs if d["document_id"] == str(ver.document_id)), docs[0])
+    return DocumentSummaryItem(**matched)
+
+
+@api_v1_router.post(
+    "/chat",
+    response_model=ChatResponsePayload,
+    tags=["chat"],
+)
+async def submit_chat_question(
+    payload: ChatRequest,
+    ctx: AuthorizationContext = Depends(get_current_context),
+    ingestion_service: DocumentIngestionService = Depends(get_ingestion_service),
+    chat_service: RAGChatService = Depends(get_rag_chat_service),
+) -> Response | ChatResponsePayload:
+    if ctx.workspace_scope == "demo":
+        await ingestion_service.seed_demo_corpus_if_empty(_locate_demo_corpus_dir())
+
+    conv_uuid = uuid.UUID(payload.conversation_id) if payload.conversation_id else None
+    turn = await chat_service.answer_question(
+        ctx=ctx,
+        question=payload.message,
+        conversation_id=conv_uuid,
+        persist=True,
+    )
+    resp_obj = ChatResponsePayload(
+        message_id=turn.message_id,
+        conversation_id=turn.conversation_id,
+        answer=turn.answer,
+        citations=[CitationItem(**asdict(c)) for c in turn.citations],
+        status=turn.status,
+        question_class=turn.question_class,
+        evidence_sufficient=turn.evidence_sufficient,
+        assumptions=turn.assumptions,
+        notices=turn.notices,
+        human_contact=turn.human_contact,
+        verifier_passed=turn.verifier_passed,
+        latency_ms=turn.latency_ms,
+    )
+
+    if payload.stream:
+        # Section 15.1: Stream verified answer tokens via Server-Sent Events + terminal complete packet
+        async def _sse_generator() -> AsyncIterator[str]:
+            words = resp_obj.answer.split(" ")
+            step = 4
+            for i in range(0, len(words), step):
+                delta = " ".join(words[i : i + step]) + (
+                    " " if i + step < len(words) else ""
+                )
+                yield f"event: delta\ndata: {json.dumps({'text': delta})}\n\n"
+            yield f"event: completed\ndata: {resp_obj.model_dump_json()}\n\n"
+
+        return StreamingResponse(_sse_generator(), media_type="text/event-stream")
+
+    return resp_obj
+
+
+@api_v1_router.get(
+    "/conversations",
+    response_model=list[ConversationSummaryItem],
+    tags=["chat"],
+)
+async def list_conversations(
+    ctx: AuthorizationContext = Depends(get_current_context),
+    chat_service: RAGChatService = Depends(get_rag_chat_service),
+) -> list[ConversationSummaryItem]:
+    rows = await chat_service.list_user_conversations(ctx)
+    return [ConversationSummaryItem(**r) for r in rows]
+
+
+@api_v1_router.get(
+    "/conversations/{conversation_id}/messages",
+    response_model=list[ConversationMessageItem],
+    tags=["chat"],
+)
+async def get_conversation_messages(
+    conversation_id: uuid.UUID,
+    ctx: AuthorizationContext = Depends(get_current_context),
+    chat_service: RAGChatService = Depends(get_rag_chat_service),
+) -> list[ConversationMessageItem]:
+    rows = await chat_service.get_conversation_messages(ctx, conversation_id)
+    return [ConversationMessageItem(**r) for r in rows]
