@@ -486,6 +486,8 @@ class MessageCitation(UUIDPrimaryKeyMixin, Base):
     rank_position: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
     score: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
 
+    message: Mapped[Message] = relationship(back_populates="citations")
+
 
 class EvaluationRun(UUIDPrimaryKeyMixin, Base):
     __tablename__ = "evaluation_runs"

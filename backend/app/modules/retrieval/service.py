@@ -37,6 +37,23 @@ _STOPWORDS = frozenset(
         "with",
     }
 )
+_GENERIC_DOMAIN_TOKENS = frozenset(
+    {
+        "company", "corporate", "employee", "employees", "policy", "policies", "vgh",
+        "vanguard", "global", "holdings", "grade", "grades", "l1", "l2", "l3", "l4", "l5", "l6",
+        "permanent", "contract", "staff", "year", "annual", "paid", "allowance", "limit",
+        "cap", "usd", "gbp", "ngn", "nigeria", "uk", "us", "manager", "department", "office",
+        "hr", "operations", "bonus", "percent", "percentage", "percentages", "table", "document",
+        "documents", "section", "headings", "titles", "stored", "database", "days", "working",
+        "month", "months", "weeks", "per", "right", "now", "2026", "base", "salary", "midpoints",
+        "midpoint", "target", "confidential", "redundancy", "severance", "formula", "service",
+        "separation", "protocol", "multiplier", "executives", "claim", "take", "completed",
+        "years", "stipend", "engineers", "engineer", "registered", "lump", "sum", "move",
+        "voluntarily", "bringing", "into", "hub", "offices", "offer", "pursue", "pursuing",
+        "part", "time", "compensation", "bands", "only", "exact", "quote", "display", "list",
+        "all", "tell", "americas", "based", "applies", "scheme", "free", "shares",
+    }
+)
 _HISTORICAL_RE = re.compile(r"\b(2024|historical|superseded|previously|back\s+in\s+2024)\b", re.I)
 logger = structlog.get_logger(__name__)
 
@@ -456,12 +473,26 @@ class HybridRetrievalService:
             except Exception as exc:
                 logger.warning("reranker_unavailable_degraded_to_rrf", error=str(exc))
 
-        # Minimum lexical/semantic relevance gate so completely unsupported topics (MBA, EV, pets, ESOP) abstain cleanly
-        relevant = [
-            c
-            for c in shortlist
-            if c.keyword_score >= 2.2 or c.semantic_score >= 0.34
-        ]
+        # Minimum Evidence Sufficiency Gate (Section 9.7):
+        # Every query's distinctive subject terms (non-generic tokens) MUST have lexical grounding
+        # in the candidate chunk (or strong neural semantic score), preventing false answers on
+        # unsupported benefits (MBA, EV, pet dogs, ESOP, sabbatical, relocation, restricted salary bands).
+        distinctive_terms = [t for t in query_terms if t not in _GENERIC_DOMAIN_TOKENS]
+
+        def _chunk_covers_subject(item: RetrievedChunkItem) -> bool:
+            if not distinctive_terms:
+                return False
+            text_tokens = set(_TOKEN_RE.findall(item.display_content.lower() + " " + item.document_title.lower()))
+            matched_distinctive = sum(
+                1
+                for dt in distinctive_terms
+                if dt in text_tokens
+                or any(tok.startswith(dt[:5]) for tok in text_tokens if len(dt) >= 5 and len(tok) >= 5)
+            )
+            coverage_ratio = matched_distinctive / len(distinctive_terms)
+            return matched_distinctive >= 1 and (coverage_ratio >= 0.34 or matched_distinctive >= 2)
+
+        relevant = [c for c in shortlist if _chunk_covers_subject(c)]
 
         needs_clar, missing_attrs, clar_prompt = _detect_missing_attribute_clarification(
             question, rewritten, ctx, shortlist

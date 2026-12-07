@@ -22,6 +22,8 @@ frontend/.next/
 frontend/out/
 frontend/tsconfig.tsbuildinfo
 
-# Local SQLite / Scratch
+# Local SQLite / Scratch / Local Object Storage Fallback
 *.db
 *.sqlite3
+.local_object_storage/
+backend/.local_object_storage/

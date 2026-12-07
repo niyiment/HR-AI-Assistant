@@ -55,7 +55,7 @@ _PERSONAL_DATA_PATTERNS: tuple[re.Pattern[str], ...] = (
 _HIGH_STAKES_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"\b(disciplinary|grievance|harass(?:ment|ing)|retaliat(?:ion|ing)|whistleblow)\b", re.I),
     re.compile(r"\b(redundan(?:cy|t)|severance|summary\s+dismissal|dismissal|terminated|fire\s+me)\b", re.I),
-    re.compile(r"\b(written\s+warning|precautionary\s+suspension|failed\s+a\s+60[- ]day\s+pip)\b", re.I),
+    re.compile(r"\b((?:written|stage\s+[123])\s+warning|precautionary\s+suspension|failed\s+a\s+60[- ]day\s+pip)\b", re.I),
     re.compile(r"\b(surgery|medical\s+sick\s+leave)\b", re.I),
 )
 

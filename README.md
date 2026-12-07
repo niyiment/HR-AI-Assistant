@@ -26,8 +26,8 @@ Designed as a production-caliber portfolio engineering system prioritizing **sec
 | :--- | :--- | :---: | :--- |
 | **Phase 1** | **Governance, ADRs (`001–023`), Schema/API Contracts, Demo PDF/DOCX Corpus & 106-Case R0 Golden Dataset** | **Completed** | [phase-1-governance-gate.md](./docs/release-evidence/phase-1-governance-gate.md) |
 | **Phase 2** | **Platform Foundation, Docker Stack, Email/Password Auth, Feature Flags & Design-Token Frontend Shell** | **Completed** | [phase-2-foundation-gate.md](./docs/release-evidence/phase-2-foundation-gate.md) |
-| **Phase 3 (R0)** | Thin Vertical Slice — PDF/DOCX Ingestion, Access-Aware Hybrid RAG (RRF), Citations & Offline Eval Gate | Next | — |
-| **Phase 4 (R1)** | Controlled Pilot — Async Celery, 3-Form Tables, Parse QA UI, 6-Stage Verifier, Conflict Records & HR Review Queue | Planned | — |
+| **Phase 3 (R0)** | **Thin Vertical Slice — PDF/DOCX Ingestion, Access-Aware Hybrid RAG (RRF), Citations & Offline Eval Gate** | **Completed (`feat/phase-3-r0-vertical-slice`)** | [R0-evidence.md](./docs/release-evidence/R0-evidence.md) |
+| **Phase 4 (R1)** | Controlled Pilot — Async Celery, 3-Form Tables, Parse QA UI, 6-Stage Verifier, Conflict Records & HR Review Queue | Next | — |
 | **Phase 5 (R2)** | Department Rollout — Multi-Turn Context, Glossary, Version Diff, Blue/Green Re-index, Scoped Cache & OTel/Grafana | Planned | — |
 | **Phase 6 (R3)** | Production Hardening — Break-Glass, RLS Audit, 600-Case Judge Calibration, WCAG 2.2 AA & DR Rehearsal | Planned | — |
 

@@ -6,10 +6,18 @@ import asyncio
 from pathlib import Path
 from typing import Any, Protocol
 
-import boto3
-from botocore.exceptions import BotoCoreError, ClientError
-
 from app.core.config import Settings
+
+try:
+    import boto3
+    from botocore.exceptions import BotoCoreError, ClientError
+
+    _HAS_BOTO3 = True
+except ImportError:  # pragma: no cover - optional when running offline without S3 SDK
+    boto3 = None
+    BotoCoreError = OSError
+    ClientError = OSError
+    _HAS_BOTO3 = False
 
 
 class ObjectStorage(Protocol):
@@ -39,18 +47,24 @@ class S3CompatibleObjectStorage:
 
     def __init__(self, settings: Settings, fallback_dir: Path | None = None) -> None:
         self._bucket = settings.s3_bucket_documents
-        self._client: Any = boto3.client(
-            "s3",
-            endpoint_url=settings.s3_endpoint_url,
-            aws_access_key_id=settings.s3_access_key_id,
-            aws_secret_access_key=settings.s3_secret_access_key,
-            region_name=settings.s3_region,
+        self._client: Any = (
+            boto3.client(
+                "s3",
+                endpoint_url=settings.s3_endpoint_url,
+                aws_access_key_id=settings.s3_access_key_id,
+                aws_secret_access_key=settings.s3_secret_access_key,
+                region_name=settings.s3_region,
+            )
+            if _HAS_BOTO3 and boto3 is not None
+            else None
         )
         self._fallback = LocalFilesystemObjectStorage(
             fallback_dir or Path(".local_object_storage")
         )
 
     async def put_bytes(self, key: str, data: bytes, content_type: str) -> str:
+        if self._client is None:
+            return await self._fallback.put_bytes(key, data, content_type)
         try:
             await asyncio.to_thread(
                 self._client.put_object,
@@ -64,6 +78,8 @@ class S3CompatibleObjectStorage:
             return await self._fallback.put_bytes(key, data, content_type)
 
     async def get_bytes(self, key: str) -> bytes:
+        if self._client is None:
+            return await self._fallback.get_bytes(key)
         try:
             res = await asyncio.to_thread(
                 self._client.get_object,
