@@ -6,6 +6,7 @@ import uuid
 from datetime import date, datetime
 from typing import Any
 
+from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     JSON,
     BigInteger,
@@ -13,13 +14,16 @@ from sqlalchemy import (
     CheckConstraint,
     Date,
     DateTime,
+    Float,
     ForeignKey,
     Integer,
+    SmallInteger,
     String,
     Text,
     UniqueConstraint,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.types import TypeDecorator
 
 from app.infrastructure.database import Base, TimestampMixin, UUIDPrimaryKeyMixin, utc_now
 
@@ -212,4 +216,298 @@ class AuditLog(UUIDPrimaryKeyMixin, Base):
     metadata_json: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utc_now, index=True, nullable=False
+    )
+
+
+class EmbeddingVectorType(TypeDecorator[list[float]]):
+    """Uses native `pgvector` `VECTOR(768)` on PostgreSQL and JSON array on SQLite tests."""
+
+    impl = JSON
+    cache_ok = True
+
+    def __init__(self, dimensions: int = 768) -> None:
+        super().__init__()
+        self.dimensions = dimensions
+
+    def load_dialect_impl(self, dialect: Any) -> Any:
+        if dialect.name == "postgresql":
+            return dialect.type_descriptor(Vector(self.dimensions))
+        return dialect.type_descriptor(JSON())
+
+    def process_bind_param(self, value: list[float] | None, dialect: Any) -> Any:
+        if value is None:
+            return None
+        return [float(x) for x in value]
+
+    def process_result_value(self, value: Any, dialect: Any) -> list[float] | None:
+        if value is None:
+            return None
+        return [float(x) for x in value]
+
+
+class Document(UUIDPrimaryKeyMixin, TimestampMixin, Base):
+    __tablename__ = "documents"
+    __table_args__ = (
+        UniqueConstraint("workspace_scope", "slug", name="uq_documents_scope_slug"),
+        CheckConstraint("authority_tier BETWEEN 1 AND 5", name="valid_authority_tier"),
+    )
+
+    workspace_scope: Mapped[str] = mapped_column(String(16), index=True, nullable=False)
+    slug: Mapped[str] = mapped_column(String(128), nullable=False)
+    doc_code: Mapped[str] = mapped_column(String(64), nullable=False)
+    title: Mapped[str] = mapped_column(String(255), nullable=False)
+    department_code: Mapped[str] = mapped_column(String(32), nullable=False)
+    domain: Mapped[str] = mapped_column(String(32), nullable=False)
+    document_type: Mapped[str] = mapped_column(String(32), nullable=False)
+    authority_tier: Mapped[int] = mapped_column(SmallInteger, default=3, nullable=False)
+    is_exception_or_supplement: Mapped[bool] = mapped_column(
+        Boolean, default=False, nullable=False
+    )
+    high_stakes_eligible: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    access_policy_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("access_policies.id", ondelete="RESTRICT"), index=True, nullable=False
+    )
+    owner_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    active_version_id: Mapped[uuid.UUID | None] = mapped_column(nullable=True)
+
+    versions: Mapped[list[DocumentVersion]] = relationship(
+        back_populates="document", cascade="all, delete-orphan"
+    )
+    access_policy: Mapped[AccessPolicy] = relationship()
+
+
+class DocumentVersion(UUIDPrimaryKeyMixin, Base):
+    __tablename__ = "document_versions"
+    __table_args__ = (
+        UniqueConstraint(
+            "document_id", "version_number", name="uq_doc_versions_doc_ver"
+        ),
+    )
+
+    workspace_scope: Mapped[str] = mapped_column(String(16), index=True, nullable=False)
+    document_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("documents.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    version_number: Mapped[str] = mapped_column(String(32), nullable=False)
+    status: Mapped[str] = mapped_column(String(32), index=True, nullable=False)
+    file_checksum_sha256: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
+    mime_type: Mapped[str] = mapped_column(String(128), nullable=False)
+    original_filename: Mapped[str] = mapped_column(String(255), nullable=False)
+    storage_key: Mapped[str] = mapped_column(String(512), nullable=False)
+    file_size_bytes: Mapped[int] = mapped_column(Integer, nullable=False)
+    page_count: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    applicability: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
+    effective_date: Mapped[date] = mapped_column(Date, nullable=False)
+    expiry_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    supersedes_version_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("document_versions.id", ondelete="SET NULL"), nullable=True
+    )
+    uploaded_by_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    approved_by_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    activated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    parser_version: Mapped[str] = mapped_column(String(32), default="r0.1", nullable=False)
+    parse_quality_score: Mapped[float] = mapped_column(Float, default=1.0, nullable=False)
+    parse_warnings: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utc_now, nullable=False
+    )
+
+    document: Mapped[Document] = relationship(back_populates="versions")
+    chunks: Mapped[list[DocumentChunk]] = relationship(
+        back_populates="document_version", cascade="all, delete-orphan"
+    )
+
+
+class IndexVersion(UUIDPrimaryKeyMixin, Base):
+    __tablename__ = "index_versions"
+    __table_args__ = (
+        UniqueConstraint("workspace_scope", "name", name="uq_index_versions_scope_name"),
+    )
+
+    workspace_scope: Mapped[str] = mapped_column(String(16), index=True, nullable=False)
+    name: Mapped[str] = mapped_column(String(64), nullable=False)
+    embedding_model: Mapped[str] = mapped_column(String(64), nullable=False)
+    dimensions: Mapped[int] = mapped_column(Integer, default=768, nullable=False)
+    chunker_version: Mapped[str] = mapped_column(String(32), default="r0.1", nullable=False)
+    parser_version: Mapped[str] = mapped_column(String(32), default="r0.1", nullable=False)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    activated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utc_now, nullable=False
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utc_now, nullable=False
+    )
+
+
+class DocumentChunk(UUIDPrimaryKeyMixin, Base):
+    __tablename__ = "document_chunks"
+
+    workspace_scope: Mapped[str] = mapped_column(String(16), index=True, nullable=False)
+    document_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("documents.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    document_version_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("document_versions.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    chunk_type: Mapped[str] = mapped_column(String(32), default="text", nullable=False)
+    chunk_index: Mapped[int] = mapped_column(Integer, nullable=False)
+    section_title: Mapped[str] = mapped_column(String(255), nullable=False)
+    heading_path: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    page_number: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    display_content: Mapped[str] = mapped_column(Text, nullable=False)
+    embedded_content: Mapped[str] = mapped_column(Text, nullable=False)
+    token_count: Mapped[int] = mapped_column(Integer, nullable=False)
+    authority_tier: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    is_exception_or_supplement: Mapped[bool] = mapped_column(
+        Boolean, default=False, nullable=False
+    )
+    high_stakes_eligible: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    applicability: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
+    access_policy_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("access_policies.id", ondelete="RESTRICT"), index=True, nullable=False
+    )
+    acl_version: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    version_status: Mapped[str] = mapped_column(String(32), index=True, nullable=False)
+    effective_date: Mapped[date] = mapped_column(Date, index=True, nullable=False)
+    expiry_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utc_now, nullable=False
+    )
+
+    document_version: Mapped[DocumentVersion] = relationship(back_populates="chunks")
+    embeddings: Mapped[list[ChunkEmbedding]] = relationship(
+        back_populates="chunk", cascade="all, delete-orphan"
+    )
+
+
+class ChunkEmbedding(UUIDPrimaryKeyMixin, Base):
+    __tablename__ = "chunk_embeddings"
+    __table_args__ = (
+        UniqueConstraint("chunk_id", "index_version_id", name="uq_chunk_emb_chunk_index"),
+    )
+
+    workspace_scope: Mapped[str] = mapped_column(String(16), index=True, nullable=False)
+    chunk_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("document_chunks.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    index_version_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("index_versions.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    embedding: Mapped[list[float]] = mapped_column(EmbeddingVectorType(768), nullable=False)
+    model_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utc_now, nullable=False
+    )
+
+    chunk: Mapped[DocumentChunk] = relationship(back_populates="embeddings")
+
+
+class Conversation(UUIDPrimaryKeyMixin, TimestampMixin, Base):
+    __tablename__ = "conversations"
+
+    workspace_scope: Mapped[str] = mapped_column(String(16), index=True, nullable=False)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    title: Mapped[str] = mapped_column(String(255), nullable=False)
+    is_archived: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    messages: Mapped[list[Message]] = relationship(
+        back_populates="conversation",
+        cascade="all, delete-orphan",
+        order_by="Message.created_at",
+    )
+
+
+class Message(UUIDPrimaryKeyMixin, Base):
+    __tablename__ = "messages"
+
+    workspace_scope: Mapped[str] = mapped_column(String(16), index=True, nullable=False)
+    conversation_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("conversations.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    role: Mapped[str] = mapped_column(String(16), nullable=False)
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    rewritten_query: Mapped[str | None] = mapped_column(Text, nullable=True)
+    question_class: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    classifier_confidence: Mapped[float | None] = mapped_column(Float, nullable=True)
+    response_status: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    evidence_sufficient: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    assumptions: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
+    notices: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    verifier_report: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
+    index_version_id: Mapped[uuid.UUID | None] = mapped_column(nullable=True)
+    prompt_version: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    model_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    input_tokens: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    output_tokens: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    latency_ms: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    trace_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utc_now, index=True, nullable=False
+    )
+
+    conversation: Mapped[Conversation] = relationship(back_populates="messages")
+    citations: Mapped[list[MessageCitation]] = relationship(
+        back_populates="message",
+        cascade="all, delete-orphan",
+        order_by="MessageCitation.rank_position",
+    )
+
+
+class MessageCitation(UUIDPrimaryKeyMixin, Base):
+    __tablename__ = "message_citations"
+
+    message_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("messages.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    chunk_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("document_chunks.id", ondelete="CASCADE"), nullable=False
+    )
+    document_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("documents.id", ondelete="CASCADE"), nullable=False
+    )
+    document_version_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("document_versions.id", ondelete="CASCADE"), nullable=False
+    )
+    document_title: Mapped[str] = mapped_column(String(255), nullable=False)
+    version_number: Mapped[str] = mapped_column(String(32), nullable=False)
+    section_title: Mapped[str] = mapped_column(String(255), nullable=False)
+    page_number: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    snippet: Mapped[str] = mapped_column(Text, nullable=False)
+    rank_position: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    score: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+
+    message: Mapped[Message] = relationship(back_populates="citations")
+
+
+class EvaluationRun(UUIDPrimaryKeyMixin, Base):
+    __tablename__ = "evaluation_runs"
+
+    workspace_scope: Mapped[str] = mapped_column(String(16), index=True, nullable=False)
+    split: Mapped[str] = mapped_column(String(32), nullable=False)
+    index_version_id: Mapped[uuid.UUID | None] = mapped_column(nullable=True)
+    prompt_version: Mapped[str] = mapped_column(String(32), nullable=False)
+    total_cases: Mapped[int] = mapped_column(Integer, nullable=False)
+    recall_at_5: Mapped[float] = mapped_column(Float, nullable=False)
+    mrr_at_5: Mapped[float] = mapped_column(Float, nullable=False)
+    ndcg_at_5: Mapped[float] = mapped_column(Float, nullable=False)
+    citation_correctness: Mapped[float] = mapped_column(Float, nullable=False)
+    exact_value_accuracy: Mapped[float] = mapped_column(Float, nullable=False)
+    behavior_accuracy: Mapped[float] = mapped_column(Float, nullable=False)
+    abstention_accuracy: Mapped[float] = mapped_column(Float, nullable=False)
+    high_stakes_recall: Mapped[float] = mapped_column(Float, nullable=False)
+    unauthorized_retrieval_count: Mapped[int] = mapped_column(Integer, nullable=False)
+    passed_r0_gate: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    summary_json: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utc_now, nullable=False
     )
